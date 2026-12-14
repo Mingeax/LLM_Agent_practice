@@ -1,4 +1,6 @@
-from openai import OpenAI
+import traceback
+
+from openai import APIError, OpenAI
 
 
 class OpenAICompatibleClient:
@@ -24,6 +26,7 @@ class OpenAICompatibleClient:
             answer = response.choices[0].message.content
             print("大语言模型响应成功。")
             return answer
-        except Exception as e:
-            print(f"调用LLM API时发生错误: {e}")
-            return "错误:调用语言模型服务时出错。"
+        except APIError as e:
+            print(f"[LLM ERROR] 调用语言模型服务失败: {type(e).__name__}")
+            traceback.print_exc()
+            return None

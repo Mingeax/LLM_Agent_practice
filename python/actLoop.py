@@ -1,18 +1,23 @@
 import os
 import re
 
+from dotenv import load_dotenv
+
+# 加载 .env 文件中的环境变量
+load_dotenv(override=True)
+
 from client import OpenAICompatibleClient
 from prompts import AGENT_SYSTEM_PROMPT
 from tools import available_tools
 
-# --- 1. 配置LLM客户端 ---
-# 请根据您使用的服务，将这里替换成对应的凭证和地址
-API_KEY = "YOUR_API_KEY"
-BASE_URL = "YOUR_BASE_URL"
-MODEL_ID = "YOUR_MODEL_ID"
-TAVILY_API_KEY = "YOUR_Tavily_KEY"
-os.environ["TAVILY_API_KEY"] = "YOUR_TAVILY_API_KEY"
-
+# --- 1. 配置LLM客户端（从 .env 文件读取） ---
+API_KEY = os.environ.get("API_KEY", "")
+BASE_URL = os.environ.get("BASE_URL", "")
+MODEL_ID = os.environ.get("MODEL_ID", "")
+TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "")
+print("🌞  API_KEY:", API_KEY)
+print("🌞  BASE_URL:", BASE_URL)
+print("🌞  MODEL_ID:", MODEL_ID)
 llm = OpenAICompatibleClient(model=MODEL_ID, api_key=API_KEY, base_url=BASE_URL)
 
 # --- 2. 初始化 ---
@@ -30,6 +35,9 @@ for i in range(5):  # 设置最大循环次数
 
     # 3.2. 调用LLM进行思考
     llm_output = llm.generate(full_prompt, system_prompt=AGENT_SYSTEM_PROMPT)
+    if llm_output is None:
+        print("❌ LLM 调用失败，终止当前循环。请检查 API Key / 网络 / base_url 配置。")
+        break
     # 模型可能会输出多余的Thought-Action，需要截断
     match = re.search(
         r"(Thought:.*?Action:.*?)(?=\n\s*(?:Thought:|Action:|Observation:)|\Z)",
@@ -55,7 +63,9 @@ for i in range(5):  # 设置最大循环次数
     action_str = action_match.group(1).strip()
 
     if action_str.startswith("Finish"):
-        final_answer = re.match(r"Finish\[(.*)\]", action_str).group(1)
+        print("🌞  action_str:", action_str, ':action_str 🌞')
+
+        final_answer = re.match(r"Finish\[(.*)\]", action_str, re.DOTALL).group(1)
         print(f"任务完成，最终答案: {final_answer}")
         break
 
@@ -72,3 +82,4 @@ for i in range(5):  # 设置最大循环次数
     observation_str = f"Observation: {observation}"
     print(f"{observation_str}\n" + "=" * 40)
     prompt_history.append(observation_str)
+

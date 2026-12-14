@@ -1,7 +1,10 @@
 import os
 
 import zai
+from dotenv import load_dotenv
 from zai import ZhipuAiClient
+
+load_dotenv(override=True)
 
 print(zai.__version__)
 
