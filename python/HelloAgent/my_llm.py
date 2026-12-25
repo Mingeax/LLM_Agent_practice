@@ -20,18 +20,18 @@ class MyLLM(HelloAgentsLLM):
             self.provider = "modelscope"
 
             # 解析 ModelScope 的凭证
-            self.api_key = api_key or os.getenv("MODELSCOPE_API_KEY")
+            self.api_key = api_key or os.getenv("API_KEY")
             self.base_url = base_url or "https://api-inference.modelscope.cn/v1/"
 
             # 验证凭证是否存在
             if not self.api_key:
                 raise ValueError(
-                    "ModelScope API key not found. Please set MODELSCOPE_API_KEY environment variable."
+                    "ModelScope API key not found. Please set API_KEY environment variable."
                 )
 
             # 设置默认模型和其他参数
             self.model = (
-                model or os.getenv("LLM_MODEL_ID") or "Qwen/Qwen2.5-VL-72B-Instruct"
+                model or os.getenv("MODEL_ID") or "llama"
             )
             self.temperature = kwargs.get("temperature", 0.7)
             self.max_tokens = kwargs.get("max_tokens")
